@@ -75,12 +75,18 @@ def main():
     order = ["xor", "two_moons", "circles", "spirals",
              "breast_cancer", "wine", "digits", "mnist", "fashion_mnist"]
     sel = sys.argv[1:] or order
+    os.makedirs("outputs", exist_ok=True)
+    # merge with any existing results so partial runs accumulate (don't clobber)
     all_results = {}
+    if os.path.exists("outputs/results.json"):
+        with open("outputs/results.json") as f:
+            all_results = json.load(f)
     for name in sel:
         all_results[name] = run_dataset(name)
-        os.makedirs("outputs", exist_ok=True)
+        # keep canonical dataset ordering on disk
+        ordered = {k: all_results[k] for k in order if k in all_results}
         with open("outputs/results.json", "w") as f:
-            json.dump(all_results, f, indent=2)
+            json.dump(ordered, f, indent=2)
     print("\nSaved outputs/results.json")
 
 
